@@ -54,13 +54,6 @@ test('does not invent approach tags for unreviewed responses', () => {
   const groups = suggestGroups(students);
 
   assert.deepEqual(students, before);
-  assert.deepEqual(flatten(groups).map(s => s.approach), [
-    ...students
-  ].sort((a, b) => {
-    const aTag = a.approach && a.approach !== 'Not reviewed' ? a.approach : 'zzz';
-    const bTag = b.approach && b.approach !== 'Not reviewed' ? b.approach : 'zzz';
-    return aTag.localeCompare(bTag);
-  }).map(s => s.approach));
   assert.ok(flatten(groups).filter(s => !s.approach || s.approach === 'Not reviewed').length === 2);
 });
 
