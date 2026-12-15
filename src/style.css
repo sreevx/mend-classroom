@@ -35,3 +35,13 @@
 .move-control select{padding:6px;max-width:105px}
 .group-intro p{line-height:1.6}
 @media(max-width:640px){.approach-select{min-width:130px}.member-edit{align-items:flex-start}.move-control{margin-left:36px}}
+
+/* Camera capture and teacher-verified OCR */
+.captured-slate{width:100%;height:100%;object-fit:contain;background:#18221d}
+.ocr-panel{margin-top:14px;padding:12px;background:#f4f6f0;border:1px solid #e5e9df;border-radius:8px}
+.ocr-heading{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#53634f;margin-bottom:8px}
+.ocr-heading span{color:#8a9387;font-size:9px}
+.ocr-panel textarea{width:100%;resize:vertical;border:1px solid #dfe4d9;border-radius:7px;padding:10px;background:#fff;font:12px 'DM Sans';color:#344139}
+.ocr-progress,.ocr-error{font-size:10px;line-height:1.5;color:#7b8678;margin:0}
+.ocr-error{color:#9a684b}
+.button:disabled{opacity:.55;cursor:not-allowed}
