@@ -16,9 +16,9 @@ The teacher remains in control: group suggestions are prompts, not assignments o
 
 ## Planned camera and handwriting workflow (not implemented)
 
-The next planned step is to let the teacher photograph **one slate at a time** with the phone's rear camera. The teacher would be able to review the image, retake it, and correct its framing before any text is extracted. A future handwriting-recognition step could suggest a written answer and show a confidence level; the teacher would verify or correct that suggestion before it is used. Only teacher-verified answers and teacher-selected approach tags would feed into the grouping workflow.
+The prototype now supports a one-slate-at-a-time camera capture flow and an experimental English OCR suggestion using Tesseract.js in the browser. The teacher can inspect the captured photo, edit the extracted text, and continue to the response form. The recognised text is placed into the visible-working field; the teacher must still enter and verify the numeric answer and select any observed approach.
 
-This is a proposed workflow, not a current feature. The present prototype only demonstrates camera permission access; it does not capture and process slate images or recognise handwriting.
+**Important limitations:** handwriting OCR is experimental and may misread student writing, symbols, or arithmetic layouts. It is not a validated handwriting-recognition system and must never be treated as authoritative. The original photo remains visible during review. If OCR fails or is inaccurate, the teacher can correct the text or use manual entry. Camera access requires a supported browser and HTTPS (or localhost). The first OCR run may need an internet connection to load the recognition worker and language data.
 
 ## What works in this prototype
 
