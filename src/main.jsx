@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowRight, Camera, Check, ChevronDown, CircleHelp, ClipboardList, GraduationCap, Info, Layers3, Plus, RotateCcw, ScanLine, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import './style.css';
+import { suggestGroups } from './grouping.js';
 
 const approachOptions = ['Not reviewed', 'Break apart tens and ones', 'Regroup a ten into ones', 'Count up to find the difference', 'Use a number line', 'Other / unclear'];
 const starter = [
@@ -47,29 +48,7 @@ function App() {
   const closeCamera = () => { streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; setCameraOpen(false); };
   const captureDemo = () => { setCaptured(true); closeCamera(); setTab('responses'); };
   // Suggestions use only teacher-confirmed approach tags; unreviewed work is never guessed.
-  const suggestedGroups = useMemo(() => {
-    const pool = [...analyzed].sort((a,b) => {
-      const aa = a.approach && a.approach !== 'Not reviewed' ? a.approach : 'zzz';
-      const bb = b.approach && b.approach !== 'Not reviewed' ? b.approach : 'zzz';
-      return aa.localeCompare(bb);
-    });
-    const groups = [];
-    while (pool.length) {
-      const group = [];
-      const seen = new Set();
-      while (group.length < 3 && pool.length) {
-        const index = pool.findIndex(s => {
-          const tag = s.approach && s.approach !== 'Not reviewed' ? s.approach : null;
-          return !tag || !seen.has(tag);
-        });
-        const [student] = pool.splice(index < 0 ? 0 : index, 1);
-        group.push(student);
-        if (student.approach && student.approach !== 'Not reviewed') seen.add(student.approach);
-      }
-      groups.push(group);
-    }
-    return groups;
-  }, [analyzed]);
+  const suggestedGroups = useMemo(() => suggestGroups(analyzed), [analyzed]);
   const groupCount = Math.max(1, Math.ceil(students.length / 3));
   const proposedGroupById = useMemo(() => Object.fromEntries(suggestedGroups.flatMap((g,i) => g.map(s => [s.id, i+1]))), [suggestedGroups]);
   const groupsToShow = useMemo(() => {
