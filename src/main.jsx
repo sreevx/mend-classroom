@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { createWorker } from 'tesseract.js';
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowRight, Camera, Check, ChevronDown, CircleHelp, ClipboardList, GraduationCap, Info, Layers3, Plus, RotateCcw, ScanLine, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import './style.css';
@@ -27,7 +28,10 @@ function App() {
   const [reviewed, setReviewed] = useState([]);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState('');
-  const [captured, setCaptured] = useState(false);
+  const [capturedImage, setCapturedImage] = useState('');
+  const [ocrText, setOcrText] = useState('');
+  const [ocrStatus, setOcrStatus] = useState('idle');
+  const [ocrError, setOcrError] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const correct = question.a - question.b;
@@ -41,12 +45,44 @@ function App() {
   const addStudent = (e) => { e.preventDefault(); if (!studentId.trim() || !seat.trim() || answer.trim() === '') return; setStudents(prev => [...prev, { id: studentId.trim(), seat: seat.trim(), answer: answer.trim(), work: work.trim(), approach, confidence: 'high' }]); setStudentId(`S${String(students.length + 2).padStart(2,'0')}`); setSeat(''); setAnswer(''); setWork(''); setApproach('Not reviewed'); setShowAdd(false); setTab('responses'); };
   const updateApproach = (id, value) => setStudents(prev => prev.map(s => s.id === id ? { ...s, approach: value } : s));
   const openCamera = async () => {
-    setCameraOpen(true); setCameraError(''); setCaptured(false);
+    setCameraOpen(true); setCameraError(''); setCapturedImage(''); setOcrText(''); setOcrStatus('idle'); setOcrError('');
     try { const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); streamRef.current = stream; if (videoRef.current) videoRef.current.srcObject = stream; }
     catch { setCameraError('Camera access is unavailable. You can still add responses manually.'); }
   };
   const closeCamera = () => { streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; setCameraOpen(false); };
-  const captureDemo = () => { setCaptured(true); closeCamera(); setTab('responses'); };
+  const captureSlate = async () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) { setCameraError('The camera is not ready yet. Please wait a moment and try again.'); return; }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const image = canvas.toDataURL('image/jpeg', 0.92);
+    setCapturedImage(image);
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+    setOcrStatus('reading');
+    setOcrError('');
+    try {
+      const worker = await createWorker('eng');
+      try {
+        const result = await worker.recognize(image);
+        setOcrText((result.data.text || '').trim());
+      } finally {
+        await worker.terminate();
+      }
+      setOcrStatus('done');
+    } catch (error) {
+      setOcrStatus('error');
+      setOcrError('Text recognition could not run. You can still read the photo and enter the response manually.');
+    }
+  };
+  const useRecognizedText = () => {
+    setWork(ocrText);
+    closeCamera();
+    setShowAdd(true);
+    setTab('responses');
+  };
   // Suggestions use only teacher-confirmed approach tags; unreviewed work is never guessed.
   const suggestedGroups = useMemo(() => suggestGroups(analyzed), [analyzed]);
   const groupCount = Math.max(1, Math.ceil(students.length / 3));
@@ -72,7 +108,7 @@ function App() {
       </div>
     </main>
     {showAdd && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowAdd(false)}}><form className="modal" onSubmit={addStudent}><div className="modal-head"><div><small>MANUAL ENTRY</small><h2>Add student response</h2></div><button type="button" className="icon-button" onClick={()=>setShowAdd(false)}><X size={18}/></button></div><label>Student ID<input value={studentId} onChange={e=>setStudentId(e.target.value)} required/></label><label>Seat / slate code<input value={seat} onChange={e=>setSeat(e.target.value)} required/></label><label>Answer<input inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="e.g. 28" required/></label><label>Visible working <span className="optional">Optional</span><textarea value={work} onChange={e=>setWork(e.target.value)} placeholder="Write the steps visible on the slate" rows="3"/></label><label>Observed approach <span className="optional">Teacher-selected; do not guess</span><select value={approach} onChange={e=>setApproach(e.target.value)}>{approachOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><div className="modal-actions"><button type="button" className="button secondary" onClick={()=>setShowAdd(false)}>Cancel</button><button className="button primary" type="submit">Save response</button></div></form></div>}
-    {cameraOpen && <div className="modal-backdrop"><div className="modal camera-modal"><div className="modal-head"><div><small>CAMERA WORKFLOW</small><h2>Scan classroom slates</h2></div><button className="icon-button" onClick={closeCamera}><X size={18}/></button></div><div className="camera-frame">{cameraError ? <div className="camera-placeholder"><Camera size={32}/><b>Camera unavailable</b><span>{cameraError}</span></div> : <video ref={videoRef} autoPlay playsInline muted/>}</div><p className="camera-caption">Position the slate inside the frame. This prototype opens the camera but does not yet extract handwriting.</p><div className="modal-actions"><button className="button secondary" onClick={closeCamera}>Close</button><button className="button primary" onClick={captureDemo}><ScanLine size={15}/> Finish demo scan</button></div></div></div>}
+    {cameraOpen && <div className="modal-backdrop"><div className="modal camera-modal"><div className="modal-head"><div><small>CAMERA WORKFLOW</small><h2>Scan classroom slates</h2></div><button className="icon-button" onClick={closeCamera}><X size={18}/></button></div><div className="camera-frame">{capturedImage ? <img className="captured-slate" src={capturedImage} alt="Captured student slate"/> : cameraError ? <div className="camera-placeholder"><Camera size={32}/><b>Camera unavailable</b><span>{cameraError}</span></div> : <video ref={videoRef} autoPlay playsInline muted/>}</div><p className="camera-caption">Photograph one slate at a time. Text recognition is experimental; check every suggested character against the original image.</p>{capturedImage && <div className="ocr-panel"><div className="ocr-heading"><b>Handwriting text suggestion</b><span>{ocrStatus==='reading'?'Reading image…':ocrStatus==='done'?'Review required':ocrStatus==='error'?'Recognition unavailable':'Waiting'}</span></div>{ocrStatus==='reading' && <div className="ocr-progress">Processing the photo in this browser. The first scan may take a little longer while the recognition engine loads.</div>}{ocrStatus==='done' && <textarea rows="4" value={ocrText} onChange={e=>setOcrText(e.target.value)} placeholder="No text was detected. You can type what you can read."/>}{ocrStatus==='error' && <p className="ocr-error">{ocrError}</p>}</div>}<div className="modal-actions"><button className="button secondary" onClick={closeCamera}>Close</button>{capturedImage ? <><button className="button secondary" onClick={openCamera}>Retake</button><button className="button primary" disabled={ocrStatus==='reading'} onClick={useRecognizedText}>Review response entry</button></> : <button className="button primary" disabled={!!cameraError} onClick={captureSlate}><ScanLine size={15}/> Capture slate</button>}</div></div></div>}
   </div>;
 }
 function Stat({label,value,sub,icon}) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><i>{icon}</i></div><strong>{value}</strong><small>{sub}</small></div> }
