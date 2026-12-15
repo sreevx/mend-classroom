@@ -14,9 +14,9 @@ A teacher uses one phone to review responses recorded from paper slates. Mend ca
 
 The teacher remains in control: group suggestions are prompts, not assignments or student labels.
 
-## Planned camera and handwriting workflow (not implemented)
+## Camera capture and experimental text recognition
 
-The prototype now supports a one-slate-at-a-time camera capture flow and an experimental English OCR suggestion using Tesseract.js in the browser. The teacher can inspect the captured photo, edit the extracted text, and continue to the response form. The recognised text is placed into the visible-working field; the teacher must still enter and verify the numeric answer and select any observed approach.
+The prototype supports a one-slate-at-a-time camera capture flow and an experimental English OCR suggestion using Tesseract.js in the browser. This is general OCR, not a handwriting-specialised model, so results on handwritten slates may be poor. The teacher can inspect the captured photo, edit the extracted text, and continue to the response form. The recognised text is placed into the visible-working field; the teacher must still enter and verify the numeric answer and select any observed approach.
 
 **Important limitations:** handwriting OCR is experimental and may misread student writing, symbols, or arithmetic layouts. It is not a validated handwriting-recognition system and must never be treated as authoritative. The original photo remains visible during review. If OCR fails or is inaccurate, the teacher can correct the text or use manual entry. Camera access requires a supported browser and HTTPS (or localhost). The first OCR run may need an internet connection to load the recognition worker and language data.
 
