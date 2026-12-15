@@ -59,12 +59,12 @@ function App() {
       const seen = new Set();
       while (group.length < 3 && pool.length) {
         const index = pool.findIndex(s => {
-          const tag = s.approach && s.approach !== 'Not reviewed' ? s.approach : `unreviewed:${s.id}`;
-          return !seen.has(tag);
+          const tag = s.approach && s.approach !== 'Not reviewed' ? s.approach : null;
+          return !tag || !seen.has(tag);
         });
         const [student] = pool.splice(index < 0 ? 0 : index, 1);
         group.push(student);
-        seen.add(student.approach && student.approach !== 'Not reviewed' ? student.approach : `unreviewed:${student.id}`);
+        if (student.approach && student.approach !== 'Not reviewed') seen.add(student.approach);
       }
       groups.push(group);
     }
