@@ -20,7 +20,9 @@ The teacher remains in control: group suggestions are prompts, not assignments o
 - Manual student response entry with student ID and seat/slate code.
 - Arithmetic answer comparison for a selected subtraction question.
 - Explicit low-confidence review state and teacher confirmation.
-- Transparent, provisional grouping that attempts to spread distinct recorded working strings across groups.
+- Teacher-selected observed-approach tags (for example, breaking apart tens and ones or counting up); the app does not infer these from handwriting.
+- Provisional group suggestions that try to mix different teacher-confirmed approach tags.
+- A teacher-controlled group editor that lets the teacher move each student between groups.
 - A follow-up question workflow for a simple transfer check.
 - Browser camera permission flow, with a clear disclosure that OCR is not implemented.
 
@@ -28,7 +30,8 @@ The teacher remains in control: group suggestions are prompts, not assignments o
 
 - It does not read handwriting, detect slates, or automatically associate responses with seats.
 - It does not infer a student's reasoning, mental model, or misconception from an answer.
-- Distinct written strings are not necessarily distinct mathematical approaches; the grouping heuristic only compares recorded text.
+- It does not infer an observed approach from written work. Approach tags must be selected by the teacher.
+- Suggested groups are a simple heuristic over teacher-confirmed tags, not validated learning-science recommendations; unreviewed entries are not treated as diagnosed approaches.
 - It does not prove that peer discussion caused a response to change or improved learning.
 - It has not been validated with students or teachers.
 
@@ -55,7 +58,8 @@ npm run preview
 1. Open the dashboard and inspect the synthetic sample responses.
 2. Use **Add response** to enter a response manually.
 3. Open **Student responses** to inspect answer statuses and confirm a flagged reading.
-4. Open **Peer groups** to review provisional groups and the suggested explain-your-steps discussion prompt.
+4. In **Student responses**, choose an observed-approach tag for each student only after reviewing their work. The choices are teacher-entered labels, not AI detections.
+5. Open **Peer groups** to review suggested groups. Use each student's **Move to** control to adjust the composition before the discussion.
 5. Choose **Try transfer question** to generate a new subtraction item, then enter fresh responses manually.
 
 ## Technical stack
@@ -77,7 +81,7 @@ The prototype has no backend and does not upload student responses. Entries exis
 1. Define a consistent, age-appropriate slate template and explicit seat/slate association workflow.
 2. Add constrained answer recognition with confidence scores and teacher review; abstain rather than guess when uncertain.
 3. Validate arithmetic procedure-pattern checks against teacher-labelled examples before surfacing them.
-4. Add teacher-editable grouping constraints that consider genuinely different, verified approaches rather than raw text differences.
+4. Validate teacher-confirmed approach categories and add teacher-editable grouping constraints that consider genuinely different, verified approaches.
 5. Build and test a comparable transfer-question bank with teachers.
 6. Evaluate classroom usability, privacy, accessibility, and learning outcomes before making efficacy claims.
 7. Explore an offline-first Android implementation.
