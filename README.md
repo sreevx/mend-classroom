@@ -1,8 +1,18 @@
-# Mend — Classroom Peer Repair
+# Mend — Explain, Exchange, Transfer
 
-Mend is a mobile-first prototype for a teacher-led, device-free classroom feedback loop. A teacher records responses from student slates, reviews uncertain entries, inspects class response patterns, suggests provisional peer groups, and runs a comparable follow-up check.
+Mend is a mobile-first, teacher-controlled classroom learning loop. It is designed around one practical question: after students see and explain different ways of approaching a problem, can they apply the idea to a fresh question?
 
-> **Prototype honesty:** this repository is an early interactive prototype, not a finished classroom product. The camera view demonstrates camera access only; it does **not** perform handwriting recognition or automatic slate detection. The included sample responses are synthetic demo data. Manual response entry is the working input path.
+A teacher uses one phone to review responses recorded from paper slates. Mend can surface differences in the recorded answers and working, suggest provisional discussion groups, and provide a related follow-up question. Students do not need phones, accounts, or an app.
+
+> **Prototype honesty:** this repository is an early interactive web prototype, not a finished classroom product. The camera view demonstrates camera access only; it does **not** perform handwriting recognition, slate detection, or seat recognition. The included sample responses are synthetic demo data. Manual response entry is the working input path.
+
+## The learning loop
+
+1. **Notice** — collect student responses and review uncertain entries. In this prototype, responses are entered manually; camera access is a UI demonstration only.
+2. **Exchange** — use provisional groups to create opportunities for students to explain and compare their recorded working. The current grouping heuristic spreads distinct working strings across groups where possible. It does not understand mathematical reasoning or diagnose misconceptions.
+3. **Transfer** — present a fresh, related question and compare the next set of responses. A changed answer is a signal worth discussing, not proof that learning occurred.
+
+The teacher remains in control: group suggestions are prompts, not assignments or student labels.
 
 ## What works in this prototype
 
@@ -10,15 +20,15 @@ Mend is a mobile-first prototype for a teacher-led, device-free classroom feedba
 - Manual student response entry with student ID and seat/slate code.
 - Arithmetic answer comparison for a selected subtraction question.
 - Explicit low-confidence review state and teacher confirmation.
-- Provisional peer-group suggestions based on observed answer status.
-- Follow-up question generation and before/after workflow entry point.
+- Transparent, provisional grouping that attempts to spread distinct recorded working strings across groups.
+- A follow-up question workflow for a simple transfer check.
 - Browser camera permission flow, with a clear disclosure that OCR is not implemented.
 
 ## What it does not claim
 
-- It does not read handwriting, infer a student's mental model, or diagnose a misconception.
-- A different answer is not automatically classified as a specific error.
-- Peer-group suggestions are simple prototype heuristics, not validated learning-science recommendations.
+- It does not read handwriting, detect slates, or automatically associate responses with seats.
+- It does not infer a student's reasoning, mental model, or misconception from an answer.
+- Distinct written strings are not necessarily distinct mathematical approaches; the grouping heuristic only compares recorded text.
 - It does not prove that peer discussion caused a response to change or improved learning.
 - It has not been validated with students or teachers.
 
@@ -42,11 +52,11 @@ npm run preview
 
 ## Demo flow
 
-1. Open the dashboard and inspect the sample class responses.
+1. Open the dashboard and inspect the synthetic sample responses.
 2. Use **Add response** to enter a response manually.
 3. Open **Student responses** to inspect answer statuses and confirm a flagged reading.
-4. Open **Peer groups** to see provisional group suggestions.
-5. Choose **Start follow-up** to generate a new comparable subtraction item.
+4. Open **Peer groups** to review provisional groups and the suggested explain-your-steps discussion prompt.
+5. Choose **Try transfer question** to generate a new subtraction item, then enter fresh responses manually.
 
 ## Technical stack
 
@@ -64,11 +74,13 @@ The prototype has no backend and does not upload student responses. Entries exis
 
 ## Roadmap
 
-1. Structured slate templates and robust seat/slate association.
-2. Constrained answer recognition with confidence scores and a teacher review queue.
-3. Tested arithmetic procedure-pattern checks with explicit abstention under uncertainty.
-4. Better grouping constraints and comparable transfer-question generation.
-5. Offline-first Android implementation and classroom usability testing.
+1. Define a consistent, age-appropriate slate template and explicit seat/slate association workflow.
+2. Add constrained answer recognition with confidence scores and teacher review; abstain rather than guess when uncertain.
+3. Validate arithmetic procedure-pattern checks against teacher-labelled examples before surfacing them.
+4. Add teacher-editable grouping constraints that consider genuinely different, verified approaches rather than raw text differences.
+5. Build and test a comparable transfer-question bank with teachers.
+6. Evaluate classroom usability, privacy, accessibility, and learning outcomes before making efficacy claims.
+7. Explore an offline-first Android implementation.
 
 ## License
 
