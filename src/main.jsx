@@ -78,7 +78,7 @@ function App() {
       const target = Number(groupOverrides[s.id] || proposedGroupById[s.id] || 1);
       buckets[Math.min(Math.max(target,1),groupCount)-1].push(s);
     });
-    return buckets.filter(g => g.length);
+    return buckets;
   }, [analyzed, groupCount, groupOverrides, proposedGroupById]);
   const setNewQuestion = () => { const a = 63 + Math.floor(Math.random()*20); const b = 27 + Math.floor(Math.random()*15); setQuestion({a,b}); setReviewed([]); setTab('responses'); };
   return <div className="app-shell">
