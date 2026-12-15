@@ -1,0 +1,70 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Activity, ArrowRight, Camera, Check, ChevronDown, CircleHelp, ClipboardList, GraduationCap, Info, Layers3, Plus, RotateCcw, ScanLine, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
+import './style.css';
+
+const starter = [
+  { id: 'S01', seat: 'A1', answer: '32', work: '52 - 20 = 32', confidence: 'high' },
+  { id: 'S02', seat: 'A2', answer: '28', work: '52 - 24 = 28', confidence: 'high' },
+  { id: 'S03', seat: 'A3', answer: '32', work: '52 - 20 = 32', confidence: 'high' },
+  { id: 'S04', seat: 'B1', answer: '18', work: '42 - 24 = 18', confidence: 'review' },
+  { id: 'S05', seat: 'B2', answer: '28', work: '52 - 24 = 28', confidence: 'high' },
+  { id: 'S06', seat: 'B3', answer: '31', work: '52 - 21 = 31', confidence: 'high' },
+];
+function App() {
+  const [students, setStudents] = useState(starter);
+  const [question, setQuestion] = useState({ a: 52, b: 24 });
+  const [tab, setTab] = useState('overview');
+  const [showAdd, setShowAdd] = useState(false);
+  const [studentId, setStudentId] = useState('S07');
+  const [seat, setSeat] = useState('C1');
+  const [answer, setAnswer] = useState('');
+  const [work, setWork] = useState('');
+  const [reviewed, setReviewed] = useState([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const [captured, setCaptured] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const correct = question.a - question.b;
+  const analyzed = useMemo(() => students.map(s => {
+    const numeric = Number(s.answer);
+    const valid = s.answer.trim() !== '' && Number.isFinite(numeric);
+    const status = s.confidence === 'review' && !reviewed.includes(s.id) ? 'review' : valid && numeric === correct ? 'matched' : valid ? 'different' : 'unknown';
+    return { ...s, status };
+  }), [students, correct, reviewed]);
+  const counts = { total: students.length, matched: analyzed.filter(s => s.status === 'matched').length, review: analyzed.filter(s => s.status === 'review').length, different: analyzed.filter(s => s.status === 'different').length };
+  const addStudent = (e) => { e.preventDefault(); if (!studentId.trim() || !seat.trim() || answer.trim() === '') return; setStudents(prev => [...prev, { id: studentId.trim(), seat: seat.trim(), answer: answer.trim(), work: work.trim(), confidence: 'high' }]); setStudentId(`S${String(students.length + 2).padStart(2,'0')}`); setSeat(''); setAnswer(''); setWork(''); setShowAdd(false); setTab('responses'); };
+  const openCamera = async () => {
+    setCameraOpen(true); setCameraError(''); setCaptured(false);
+    try { const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); streamRef.current = stream; if (videoRef.current) videoRef.current.srcObject = stream; }
+    catch { setCameraError('Camera access is unavailable. You can still add responses manually.'); }
+  };
+  const closeCamera = () => { streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; setCameraOpen(false); };
+  const captureDemo = () => { setCaptured(true); closeCamera(); setTab('responses'); };
+  const makeGroups = useMemo(() => {
+    const sorted = [...analyzed].sort((a,b) => (a.status === 'matched' ? 1 : 0) - (b.status === 'matched' ? 1 : 0));
+    const groups = []; for (let i=0;i<sorted.length;i+=3) groups.push(sorted.slice(i,i+3)); return groups;
+  }, [analyzed]);
+  const setNewQuestion = () => { const a = 63 + Math.floor(Math.random()*20); const b = 27 + Math.floor(Math.random()*15); setQuestion({a,b}); setReviewed([]); setTab('responses'); };
+  return <div className="app-shell">
+    <aside className="sidebar"><div className="brand"><div className="brand-mark"><Layers3 size={20}/></div><div><b>mend</b><small>CLASSROOM PEER REPAIR</small></div></div><div className="workspace-label">WORKSPACE</div><button className={`nav-item ${tab==='overview'?'active':''}`} onClick={()=>setTab('overview')}><Activity size={17}/> Overview</button><button className={`nav-item ${tab==='responses'?'active':''}`} onClick={()=>setTab('responses')}><ClipboardList size={17}/> Responses <span className="nav-count">{students.length}</span></button><button className={`nav-item ${tab==='groups'?'active':''}`} onClick={()=>setTab('groups')}><Users size={17}/> Peer groups</button><div className="sidebar-bottom"><div className="teacher-avatar">T</div><div><b>Teacher workspace</b><small>Local demo session</small></div><ChevronDown size={15}/></div></aside>
+    <main className="main"><header className="topbar"><div className="crumb">Classroom <span>/</span> Mathematics <span>/</span> <b>Subtraction practice</b></div><div className="top-right"><span className="privacy"><ShieldCheck size={14}/> Demo data stays in this browser</span><div className="avatar">T</div></div></header>
+      <div className="content"><div className="page-head"><div><div className="eyebrow">TUESDAY · CLASS 5B</div><h1>{tab==='overview'?'Classroom overview':tab==='responses'?'Student responses':'Peer repair groups'}</h1><p>{tab==='overview'?'A quick view of what students submitted and what may need a closer look.':tab==='responses'?'Review answers and flag uncertain readings before using them.':'Suggested small groups based on observed response differences.'}</p></div><div className="head-actions"><button className="button secondary" onClick={()=>setShowAdd(true)}><Plus size={16}/> Add response</button><button className="button primary" onClick={openCamera}><Camera size={16}/> Scan slates</button></div></div>
+      <div className="question-card"><div className="question-icon"><GraduationCap size={21}/></div><div className="question-copy"><small>CURRENT CHECK · SUBTRACTION WITH REGROUPING</small><strong>{question.a} − {question.b} = ?</strong><span>Students solve on paper slates. No student device or account required.</span></div><button className="text-button" onClick={setNewQuestion}><RotateCcw size={15}/> New question</button></div>
+      {tab==='overview' && <><div className="stats-grid"><Stat label="Responses recorded" value={counts.total} sub="Across this check" icon={<ClipboardList size={18}/>} /><Stat label="Answers matched" value={counts.matched} sub={`${counts.total?Math.round(counts.matched/counts.total*100):0}% of recorded responses`} icon={<Check size={18}/>} /><Stat label="Needs review" value={counts.review} sub="Teacher confirmation needed" icon={<CircleHelp size={18}/>} /><Stat label="Different answers" value={counts.different} sub="Not automatically an error diagnosis" icon={<Activity size={18}/>} /></div><div className="two-col"><section className="panel"><div className="panel-head"><div><h2>Response snapshot</h2><p>What the class submitted for this question.</p></div><button className="link-button" onClick={()=>setTab('responses')}>View all <ArrowRight size={14}/></button></div><ResponseBars counts={counts}/><div className="legend"><span><i className="dot green"/> Matches key</span><span><i className="dot amber"/> Review</span><span><i className="dot blue"/> Different answer</span></div></section><section className="panel"><div className="panel-head"><div><h2>Teacher attention</h2><p>Items to inspect before grouping.</p></div><span className="soft-tag">{counts.review} flagged</span></div>{counts.review ? analyzed.filter(s=>s.status==='review').map(s=><div className="attention" key={s.id}><div className="attention-icon"><CircleHelp size={17}/></div><div><b>{s.id} · Seat {s.seat}</b><small>Reading confidence is low. Confirm the answer manually.</small></div><button onClick={()=>setTab('responses')}>Review</button></div>) : <div className="empty-note"><Check size={18}/> No pending low-confidence readings.</div>}<div className="notice"><Info size={15}/><span>A different answer is an observation, not proof of a misconception.</span></div></section></div><section className="panel full-panel"><div className="panel-head"><div><h2>Latest responses</h2><p>Use the response list to inspect individual entries.</p></div><button className="link-button" onClick={()=>setTab('responses')}>Open response list <ArrowRight size={14}/></button></div><ResponseTable rows={analyzed.slice(0,4)} onReview={(id)=>setReviewed(p=>[...p,id])}/></section></>}
+      {tab==='responses' && <section className="panel full-panel"><div className="panel-head"><div><h2>Response register</h2><p>{students.length} entries · expected answer is {correct}</p></div><button className="button secondary small" onClick={()=>setShowAdd(true)}><Plus size={15}/> Add manually</button></div><ResponseTable rows={analyzed} onReview={(id)=>setReviewed(p=>[...p,id])}/><div className="notice wide"><Info size={15}/><span>Prototype limitation: responses are entered manually or represented by the camera demo. This version does not perform handwriting OCR.</span></div></section>}
+      {tab==='groups' && <><div className="group-intro"><div className="group-icon"><Users size={20}/></div><div><b>Teacher-controlled suggestions</b><p>Groups are provisional and based only on the visible answer status in this demo. Review before using them.</p></div></div><div className="groups-grid">{makeGroups.map((g,i)=><div className="panel group-card" key={i}><div className="group-card-head"><span>GROUP {String(i+1).padStart(2,'0')}</span><span className="soft-tag">{g.length} students</span></div><div className="member-list">{g.map(s=><div className="member" key={s.id}><div className="member-avatar">{s.id.slice(-2)}</div><div><b>{s.id}</b><small>Seat {s.seat}</small></div><Status status={s.status}/></div>)}</div><div className="group-reason">{g.length>1?'Suggested for a short peer discussion.':'Not enough students for a complete group.'}</div></div>)}</div><div className="panel followup"><div className="followup-icon"><Sparkles size={19}/></div><div><b>After discussion: run a transfer check</b><p>Give students a new, comparable subtraction question and compare the recorded answers. A changed answer alone does not establish why it changed.</p></div><button className="button primary" onClick={setNewQuestion}>Start follow-up <ArrowRight size={15}/></button></div></>}
+      <footer><span>mend · Prototype v0.1</span><span>Built for teacher review · No student accounts</span></footer>
+      </div>
+    </main>
+    {showAdd && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowAdd(false)}}><form className="modal" onSubmit={addStudent}><div className="modal-head"><div><small>MANUAL ENTRY</small><h2>Add student response</h2></div><button type="button" className="icon-button" onClick={()=>setShowAdd(false)}><X size={18}/></button></div><label>Student ID<input value={studentId} onChange={e=>setStudentId(e.target.value)} required/></label><label>Seat / slate code<input value={seat} onChange={e=>setSeat(e.target.value)} required/></label><label>Answer<input inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="e.g. 28" required/></label><label>Visible working <span className="optional">Optional</span><textarea value={work} onChange={e=>setWork(e.target.value)} placeholder="Write the steps visible on the slate" rows="3"/></label><div className="modal-actions"><button type="button" className="button secondary" onClick={()=>setShowAdd(false)}>Cancel</button><button className="button primary" type="submit">Save response</button></div></form></div>}
+    {cameraOpen && <div className="modal-backdrop"><div className="modal camera-modal"><div className="modal-head"><div><small>CAMERA WORKFLOW</small><h2>Scan classroom slates</h2></div><button className="icon-button" onClick={closeCamera}><X size={18}/></button></div><div className="camera-frame">{cameraError ? <div className="camera-placeholder"><Camera size={32}/><b>Camera unavailable</b><span>{cameraError}</span></div> : <video ref={videoRef} autoPlay playsInline muted/>}</div><p className="camera-caption">Position the slate inside the frame. This prototype opens the camera but does not yet extract handwriting.</p><div className="modal-actions"><button className="button secondary" onClick={closeCamera}>Close</button><button className="button primary" onClick={captureDemo}><ScanLine size={15}/> Finish demo scan</button></div></div></div>}
+  </div>;
+}
+function Stat({label,value,sub,icon}) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><i>{icon}</i></div><strong>{value}</strong><small>{sub}</small></div> }
+function Status({status}) { const map={matched:['Matched','green'],review:['Review','amber'],different:['Different','blue'],unknown:['Unknown','gray']}; const [label,color]=map[status]||map.unknown; return <span className={`status ${color}`}>{label}</span> }
+function ResponseTable({rows,onReview}) { return <div className="table-wrap"><table><thead><tr><th>STUDENT / SEAT</th><th>ANSWER</th><th>VISIBLE WORK</th><th>STATUS</th><th></th></tr></thead><tbody>{rows.map(s=><tr key={s.id}><td><b>{s.id}</b><small>Seat {s.seat}</small></td><td className="answer-cell">{s.answer}</td><td className="work-cell">{s.work||'—'}</td><td><Status status={s.status}/></td><td>{s.status==='review'&&<button className="mini-link" onClick={()=>onReview(s.id)}>Confirm</button>}</td></tr>)}</tbody></table></div> }
+function ResponseBars({counts}) { const total=Math.max(counts.total,1); return <div className="bar-area"><div className="bar-labels"><span>Recorded responses</span><b>{counts.total}</b></div><div className="stacked-bar"><i className="bar-green" style={{width:`${counts.matched/total*100}%`}}/><i className="bar-amber" style={{width:`${counts.review/total*100}%`}}/><i className="bar-blue" style={{width:`${counts.different/total*100}%`}}/></div><div className="bar-details"><div><b>{counts.matched}</b><small>Matched</small></div><div><b>{counts.review}</b><small>Review</small></div><div><b>{counts.different}</b><small>Different</small></div></div></div> }
+
+createRoot(document.getElementById('root')).render(<App/>);
