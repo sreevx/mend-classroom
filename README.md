@@ -9,7 +9,7 @@ A teacher uses one phone to review responses recorded from paper slates. Mend ca
 ## The learning loop
 
 1. **Notice** — collect student responses and review uncertain entries. In this prototype, responses are entered manually; camera access is a UI demonstration only.
-2. **Exchange** — use provisional groups to create opportunities for students to explain and compare their recorded working. The current grouping heuristic spreads distinct working strings across groups where possible. It does not understand mathematical reasoning or diagnose misconceptions.
+2. **Exchange** — the teacher tags observed approaches after reviewing student work. Mend suggests groups that mix different confirmed tags where possible, leaves unreviewed entries unclassified, and lets the teacher move students between groups. It does not understand mathematical reasoning or diagnose misconceptions.
 3. **Transfer** — present a fresh, related question and compare the next set of responses. A changed answer is a signal worth discussing, not proof that learning occurred.
 
 The teacher remains in control: group suggestions are prompts, not assignments or student labels.
@@ -60,7 +60,7 @@ npm run preview
 3. Open **Student responses** to inspect answer statuses and confirm a flagged reading.
 4. In **Student responses**, choose an observed-approach tag for each student only after reviewing their work. The choices are teacher-entered labels, not AI detections.
 5. Open **Peer groups** to review suggested groups. Use each student's **Move to** control to adjust the composition before the discussion.
-5. Choose **Try transfer question** to generate a new subtraction item, then enter fresh responses manually.
+6. Choose **Try transfer question** to generate a new subtraction item, then enter fresh responses manually.
 
 ## Technical stack
 
