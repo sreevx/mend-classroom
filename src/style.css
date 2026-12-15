@@ -24,3 +24,14 @@
 .loop-step.active>span{background:#e5efdc;color:#58734f}
 .learning-loop>i{height:1px;flex:1;min-width:12px;background:#e5e8df}
 @media(max-width:520px){.learning-loop{gap:7px;padding:11px 9px}.loop-step{grid-template-columns:22px 1fr;column-gap:5px}.loop-step>span{width:22px;height:22px}.loop-step b{font-size:9px}.loop-step small{font-size:7px;white-space:normal}.learning-loop>i{min-width:5px}}
+
+/* Teacher-confirmed approach labels and editable group placement */
+.modal select,.approach-select,.move-control select{border:1px solid #e1e4db;border-radius:7px;background:#fff;color:#46534a;font:10px 'DM Sans';padding:8px;max-width:100%}
+.modal select{width:100%;margin-top:6px}
+.approach-select{min-width:150px;max-width:190px}
+.member-edit{gap:8px;flex-wrap:wrap}
+.member-detail{min-width:105px;flex:1}
+.move-control{display:flex;align-items:center;gap:5px;font-size:8px;color:#929a91;white-space:nowrap}
+.move-control select{padding:6px;max-width:105px}
+.group-intro p{line-height:1.6}
+@media(max-width:640px){.approach-select{min-width:130px}.member-edit{align-items:flex-start}.move-control{margin-left:36px}}
