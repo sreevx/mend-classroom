@@ -14,6 +14,12 @@ A teacher uses one phone to review responses recorded from paper slates. Mend ca
 
 The teacher remains in control: group suggestions are prompts, not assignments or student labels.
 
+## Planned camera and handwriting workflow (not implemented)
+
+The next planned step is to let the teacher photograph **one slate at a time** with the phone's rear camera. The teacher would be able to review the image, retake it, and correct its framing before any text is extracted. A future handwriting-recognition step could suggest a written answer and show a confidence level; the teacher would verify or correct that suggestion before it is used. Only teacher-verified answers and teacher-selected approach tags would feed into the grouping workflow.
+
+This is a proposed workflow, not a current feature. The present prototype only demonstrates camera permission access; it does not capture and process slate images or recognise handwriting.
+
 ## What works in this prototype
 
 - Responsive teacher dashboard for desktop and mobile screens.
