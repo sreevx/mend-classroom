@@ -46,6 +46,12 @@ npm run dev
 
 Open the local URL printed by Vite. Camera access generally requires `localhost` or HTTPS and browser permission.
 
+Run the grouping-heuristic unit tests with Node's built-in test runner:
+
+```bash
+npm test
+```
+
 To create a production build:
 
 ```bash
