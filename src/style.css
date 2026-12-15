@@ -14,3 +14,13 @@
 .button,.nav-item,.text-button,.link-button{transition:background .18s ease,color .18s ease,transform .18s ease}
 .button:active,.nav-item:active{transform:translateY(1px)}
 @media(max-width:680px){.human-note{align-items:flex-start}.human-note-signoff{display:none}}
+
+/* Explain · Exchange · Transfer learning loop */
+.learning-loop{display:flex;align-items:center;gap:12px;padding:13px 17px;margin:-5px 0 18px;background:#fff;border:1px solid #e9e8e1;border-radius:11px}
+.loop-step{display:grid;grid-template-columns:25px 1fr;column-gap:8px;align-items:center;min-width:0}
+.loop-step>span{grid-row:span 2;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#f0f2ec;color:#849080;font:700 9px Manrope}
+.loop-step b{font:700 10px Manrope;color:#465448}
+.loop-step small{font-size:8px;color:#929a91;white-space:nowrap}
+.loop-step.active>span{background:#e5efdc;color:#58734f}
+.learning-loop>i{height:1px;flex:1;min-width:12px;background:#e5e8df}
+@media(max-width:520px){.learning-loop{gap:7px;padding:11px 9px}.loop-step{grid-template-columns:22px 1fr;column-gap:5px}.loop-step>span{width:22px;height:22px}.loop-step b{font-size:9px}.loop-step small{font-size:7px;white-space:normal}.learning-loop>i{min-width:5px}}
